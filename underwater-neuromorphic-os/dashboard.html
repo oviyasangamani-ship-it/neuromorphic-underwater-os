@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Underwater Neuromorphic OS</title>
+
+    <style>
+        :root {
+            --bg: #071321;
+            --panel: #0d1e30;
+            --border: #203a52;
+            --cyan: #41d9e8;
+            --green: #48e0ad;
+            --yellow: #ffc66d;
+            --red: #ff7182;
+            --text: #eaf5ff;
+            --muted: #8ca9c2;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        main {
+            max-width: 1400px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        h1 {
+            margin: 5px 0;
+            font-size: clamp(22px, 3vw, 34px);
+        }
+
+        h2 {
+            font-size: 13px;
+            letter-spacing: 1px;
+            color: #b6d2e7;
+            text-transform: uppercase;
+            margin: 0;
+        }
+
+        p {
+            color: var(--muted);
+        }
+
+        .eyebrow {
+            color: var(--cyan);
+            font-size: 11px;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        button {
+            padding: 11px 16px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: #142c42;
+            color: var(--text);
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            border-color: var(--cyan);
+        }
+
+        button.primary {
+            background: var(--cyan);
+            color: #05202a;
+            border-color: var(--cyan);
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: default;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 16px;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            gap: 10px;
+        }
+
+        .pill {
+            background: #16374b;
+            color: var(--cyan);
+            border-radius: 20px;
+            padding: 5px 10px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .scene {
+            height: 330px;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(#0a2b46, #0b2138 70%, #071725);
+        }
+
+        .waterline {
+            position: absolute;
+            top: 25%;
+            width: 100%;
+            border-top: 1px solid #ffffff18;
+        }
+
+        .seafloor {
+            position: absolute;
+            bottom: -30px;
+            width: 120%;
+            height: 110px;
+            left: -10%;
+            border-radius: 50% 50% 0 0;
+            background: #102e40;
+        }
+
+        .pipeline {
+            position: absolute;
+            bottom: 75px;
+            width: 100%;
+            height: 25px;
+            background: linear-gradient(#8bb1c3, #274c63);
+            border-top: 2px solid #b7d7e4;
+        }
+
+        .pipeline::after {
+            content: "";
+            position: absolute;
+            top: 8px;
+            width: 100%;
+            border-top: 1px dashed #d8f4ff77;
+        }
+
+        .rover {
+            position: absolute;
+            left: 25%;
+            top: 46%;
+            width: 145px;
+            height: 75px;
+            transition: left 1s ease;
+            animation: float 3s ease-in-out infinite;
+            z-index: 3;
+        }
+
+        .rover-body {
+            position: absolute;
+            left: 12px;
+            top: 12px;
+            width: 120px;
+            height: 43px;
+            border: 2px solid #d8f2ff;
+            border-radius: 14px;
+            background: linear-gradient(140deg, #b9d6e4, #315b75);
+        }
+
+        .rover-body::before {
+            content: "";
+            position: absolute;
+            left: 20px;
+            top: 8px;
+            width: 22px;
+            height: 17px;
+            border-radius: 4px;
+            background: #06202b;
+            border: 2px solid var(--cyan);
+            box-shadow: 0 0 12px var(--cyan);
+        }
+
+        .rover-body::after {
+            content: "";
+            position: absolute;
+            right: 15px;
+            top: 8px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--yellow);
+            box-shadow: 0 0 12px var(--yellow);
+        }
+
+        .wheel {
+            position: absolute;
+            bottom: 0;
+            width: 30px;
+            height: 27px;
+            border-radius: 7px;
+            background: #142b3d;
+            border: 2px solid #7da6bb;
+        }
+
+        .wheel.left {
+            left: 22px;
+        }
+
+        .wheel.right {
+            right: 22px;
+        }
+
+        .sonar {
+            position: absolute;
+            width: 210px;
+            height: 210px;
+            border: 1px solid var(--cyan);
+            border-radius: 50%;
+            left: 25%;
+            top: 46%;
+            transform: translate(-25%, -46%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .scanning .sonar {
+            animation: ping 2s infinite;
+        }
+
+        .scanning .sonar:nth-child(2) {
+            animation-delay: 1s;
+        }
+
+        @keyframes ping {
+            from {
+                transform: translate(-25%, -46%) scale(.2);
+                opacity: .7;
+            }
+
+            to {
+                transform: translate(-25%, -46%) scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-7px);
+            }
+        }
+
+        .obstacle {
+            position: absolute;
+            right: 17%;
+            bottom: 80px;
+            width: 40px;
+            height: 45px;
+            background: #9c8163;
+            clip-path: polygon(50% 0, 100% 100%, 0 100%);
+            opacity: .65;
+        }
+
+        .damage {
+            position: absolute;
+            left: 55%;
+            bottom: 84px;
+            width: 65px;
+            height: 8px;
+            background: var(--red);
+            box-shadow: 0 0 15px var(--red);
+            transform: rotate(-10deg);
+            opacity: 0;
+        }
+
+        .damage.show {
+            opacity: 1;
+        }
+
+        .scene-label {
+            position: absolute;
+            background: #061522cc;
+            border: 1px solid #2c5066;
+            padding: 6px 9px;
+            border-radius: 6px;
+            font-size: 11px;
+            z-index: 5;
+        }
+
+        .scene-label.top {
+            top: 12px;
+            left: 12px;
+        }
+
+        .scene-label.bottom {
+            bottom: 12px;
+            right: 12px;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            padding: 14px;
+        }
+
+        .metric {
+            background: #091a2a;
+            border: 1px solid #1c374d;
+            border-radius: 10px;
+            padding: 13px;
+            min-width: 0;
+        }
+
+        .metric small {
+            color: var(--muted);
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        .metric strong {
+            font-size: 22px;
+            overflow-wrap: anywhere;
+        }
+
+        .metric .unit {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .bar {
+            height: 6px;
+            background: #1c3448;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .bar span {
+            display: block;
+            height: 100%;
+            width: 85%;
+            background: var(--green);
+            transition: width .5s;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 9px;
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+        }
+
+        .content {
+            padding: 16px;
+        }
+
+        .progress {
+            height: 8px;
+            background: #1c3448;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        .progress span {
+            display: block;
+            height: 100%;
+            width: 0;
+            background: var(--cyan);
+            transition: width .3s;
+        }
+
+        .info {
+            background: #091a2a;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 13px;
+            margin-top: 13px;
+        }
+
+        .info strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .info p {
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .bottom {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .log {
+            height: 300px;
+            overflow-y: auto;
+            padding: 10px 16px;
+        }
+
+        .logrow {
+            display: grid;
+            grid-template-columns: 40px 1fr;
+            gap: 10px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logrow time {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .logrow strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .logrow p {
+            font-size: 12px;
+            margin: 4px 0;
+        }
+
+        .tag {
+            display: inline-block;
+            font-size: 10px;
+            padding: 4px 7px;
+            border-radius: 5px;
+            background: #163a35;
+            color: var(--green);
+        }
+
+        .tag.alert {
+            background: #48232c;
+            color: #ff9aa8;
+        }
+
+        .tag.warn {
+            background: #46361f;
+            color: var(--yellow);
+        }
+
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 18px;
+        }
+
+        @media(max-width:850px) {
+
+            .grid,
+            .bottom {
+                grid-template-columns: 1fr;
+            }
+
+            main {
+                padding: 14px;
+            }
+
+            .scene {
+                height: 290px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+
+        <header>
+            <div>
+                <div class="eyebrow">SUBSEA SYSTEMS · SIMULATION CONSOLE</div>
+                <h1>Underwater Neuromorphic OS</h1>
+                <p>Autonomous pipeline inspection rover</p>
+            </div>
+
+            <div class="actions">
+                <button id="start" class="primary">▶ Start</button>
+                <button id="pause" disabled>Ⅱ Pause</button>
+                <button id="reset">↻ Reset</button>
+                <button id="export">↓ Export CSV</button>
+            </div>
+        </header>
+
+        <div class="grid">
+
+            <section class="panel">
+                <div class="panel-head">
+                    <h2>Rover environment</h2>
+                    <span class="pill" id="runStatus">STANDBY</span>
+                </div>
+
+                <div class="scene" id="scene">
+                    <div class="waterline"></div>
+                    <div class="sonar"></div>
+                    <div class="sonar"></div>
+                    <div class="seafloor"></div>
+                    <div class="pipeline"></div>
+                    <div class="damage" id="damage"></div>
+                    <div class="obstacle" id="obstacle"></div>
+
+                    <div class="rover" id="rover">
+                        <div class="rover-body"></div>
+                        <div class="wheel left"></div>
+                        <div class="wheel right"></div>
+                    </div>
+
+                    <div class="scene-label top" id="sceneEvent">Awaiting sensor input</div>
+                    <div class="scene-label bottom">SIMULATED DEPTH · NO LIVE FEED</div>
+                </div>
+
+                <div class="metrics">
+                    <div class="metric">
+                        <small>Battery estimate</small>
+                        <strong id="battery">85<span class="unit">%</span></strong>
+                        <div class="bar"><span id="batteryBar"></span></div>
+                    </div>
+
+                    <div class="metric">
+                        <small>Communication</small>
+                        <strong id="comms">Available</strong>
+                        <div class="status"><span class="dot" id="commDot"></span><span id="commNote">Link
+                                established</span></div>
+                    </div>
+
+                    <div class="metric">
+                        <small>Operating mode</small>
+                        <strong id="mode">NORMAL</strong>
+                        <div class="status"><span class="dot" id="modeDot"></span><span id="modeNote">All systems
+                                nominal</span></div>
+                    </div>
+
+                    <div class="metric">
+                        <small>Event queue</small>
+                        <strong id="queue">0 / 32</strong>
+                        <div class="bar"><span id="queueBar"></span></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <h2>Sensor & OS status</h2>
+                    <span class="pill" id="sensorStatus">READY</span>
+                </div>
+
+                <div class="metrics">
+                    <div class="metric">
+                        <small>Camera</small>
+                        <strong id="camera">Standby</strong>
+                        <div class="status">Pipeline perception</div>
+                    </div>
+
+                    <div class="metric">
+                        <small>Sonar</small>
+                        <strong id="sonar">Standby</strong>
+                        <div class="status">Obstacle detection</div>
+                    </div>
+
+                    <div class="metric">
+                        <small>Hydrophone</small>
+                        <strong id="hydro">Standby</strong>
+                        <div class="status">Acoustic monitoring</div>
+                    </div>
+
+                    <div class="metric">
+                        <small>Fault handler</small>
+                        <strong id="fault">Idle</strong>
+                        <div class="status" id="faultNote">No active fault</div>
+                    </div>
+                </div>
+
+                <div class="panel-head">
+                    <h2>Priority scheduler</h2>
+                    <span class="pill">LOWER = HIGHER</span>
+                </div>
+
+                <div class="content">
+                    <div class="status">
+                        <span>Events processed</span>
+                        <strong id="progressText">0 / 11</strong>
+                    </div>
+
+                    <div class="progress"><span id="progressBar"></span></div>
+
+                    <div class="status">
+                        <span>Current event</span>
+                        <strong id="current">—</strong>
+                    </div>
+
+                    <div class="info">
+                        <strong id="alertTitle">System ready</strong>
+                        <p id="alertText">Press Start to begin the sensor event sequence.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="bottom">
+
+            <section class="panel">
+                <div class="panel-head">
+                    <h2>Live event stream</h2>
+                    <span class="pill" id="logCount">0 events</span>
+                </div>
+                <div class="log" id="log">
+                    <p>Waiting for simulation...</p>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <h2>System summary</h2>
+                    <span class="pill" id="summary">NOT STARTED</span>
+                </div>
+
+                <div class="content">
+                    <div class="info">
+                        <strong>Priority scheduling</strong>
+                        <p>Events are selected according to their priority. Lower numbers indicate higher priority.</p>
+                    </div>
+
+                    <div class="info">
+                        <strong>Fault handling</strong>
+                        <p>The system detects sensor timeouts, preserves critical alerts, and records recovery events.
+                        </p>
+                    </div>
+
+                    <div class="info">
+                        <strong>Simulation notice</strong>
+                        <p>All readings are simulated. Suspected pipeline damage is not a confirmed leak. No physical
+                            rover is connected.</p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <footer>Underwater Neuromorphic OS · Educational simulation · No physical vehicle connected</footer>
+    </main>
+
+    <script>
+        const events = [
+            ["CAMERA", "ROUTINE_PIPELINE_SCAN", 3, "Routine camera observation"],
+            ["SYSTEM", "BACKGROUND_MAINTENANCE", 4, "Noncritical log maintenance"],
+            ["SONAR", "OBSTACLE_AHEAD", 1, "Possible obstacle ahead"],
+            ["CAMERA", "SUSPECTED_PIPELINE_DAMAGE", 1, "Possible visual irregularity"],
+            ["SYSTEM", "LOW_BATTERY", 2, "Battery estimate is 18 percent"],
+            ["HYDROPHONE", "HYDROPHONE_TIMEOUT", 2, "Hydrophone feed timed out"],
+            ["SYSTEM", "COMMUNICATION_LOST", 2, "Surface link unavailable"],
+            ["CAMERA", "ROUTINE_PIPELINE_SCAN", 3, "Routine observation while offline"],
+            ["SYSTEM", "COMMUNICATION_RESTORED", 2, "Surface link restored"],
+            ["SYSTEM", "SENSOR_RECOVERED", 2, "Sensor recovery demonstration"],
+            ["SYSTEM", "BACKGROUND_MAINTENANCE", 4, "Background maintenance after recovery"]
+        ];
+
+        let index = 0;
+        let timer = null;
+        let running = false;
+        let paused = false;
+        let battery = 85;
+        let comms = true;
+        let degraded = false;
+        let history = [];
+
+        const $ = id => document.getElementById(id);
+
+        function setText(id, value) {
+            $(id).textContent = value;
+        }
+
+        function getStatus(e) {
+            if (e[1] === "OBSTACLE_AHEAD") return "ALERT_CREATED";
+            if (e[1] === "SUSPECTED_PIPELINE_DAMAGE") return "ALERT_CREATED";
+            if (e[1] === "LOW_BATTERY") return "POWER_CONSERVE";
+            if (e[1] === "HYDROPHONE_TIMEOUT") return "DEGRADED";
+            if (e[1] === "COMMUNICATION_LOST") return "ALERT_QUEUED";
+            if (e[1] === "COMMUNICATION_RESTORED") return "LINK_RESTORED";
+            if (e[1] === "SENSOR_RECOVERED") return "RECOVERED";
+            return "PROCESSED";
+        }
+
+        function updateState(e) {
+            const type = e[1];
+            if (type === "LOW_BATTERY") battery = 18;
+            if (type === "SENSOR_RECOVERED") battery = 45;
+            if (type === "COMMUNICATION_LOST") comms = false;
+            if (type === "COMMUNICATION_RESTORED") comms = true;
+            if (type === "HYDROPHONE_TIMEOUT") degraded = true;
+            if (type === "SENSOR_RECOVERED") degraded = false;
+
+            $("battery").innerHTML = battery + '<span class="unit">%</span>';
+            $("batteryBar").style.width = battery + "%";
+            $("batteryBar").style.background = battery <= 20 ? "var(--yellow)" : "var(--green)";
+
+            setText("comms", comms ? "Available" : "Offline");
+            $("commDot").style.background = comms ? "var(--green)" : "var(--red)";
+            setText("commNote", comms ? "Link established" : "Critical alerts retained locally");
+
+            const mode = degraded ? "DEGRADED" : battery <= 20 ? "POWER CONSERVE" : "NORMAL";
+            setText("mode", mode);
+            setText("modeNote", degraded ? "Hydrophone feed unavailable" : battery <= 20 ? "Noncritical work deferred" : "All systems nominal");
+            $("modeDot").style.background = degraded ? "var(--red)" : battery <= 20 ? "var(--yellow)" : "var(--green)";
+
+            setText("camera", e[0] === "CAMERA" ? "Active" : "Ready");
+            setText("sonar", e[0] === "SONAR" ? "Obstacle alert" : "Ready");
+            setText("hydro", e[0] === "HYDROPHONE" ? "Timed out" : "Monitoring");
+            setText("fault", degraded ? "Degraded" : type === "SENSOR_RECOVERED" ? "Recovered" : "Idle");
+            setText("faultNote", degraded ? "Operator review required" : "No active fault");
+            setText("sensorStatus", degraded ? "DEGRADED" : "ACTIVE");
+
+            $("rover").style.left = type === "OBSTACLE_AHEAD" ? "35%" :
+                type === "SUSPECTED_PIPELINE_DAMAGE" ? "55%" : "25%";
+
+            $("damage").classList.toggle("show", type === "SUSPECTED_PIPELINE_DAMAGE");
+            $("obstacle").style.opacity = type === "OBSTACLE_AHEAD" ? "1" : ".65";
+
+            setText("sceneEvent", type.replaceAll("_", " "));
+        }
+
+        function addLog(e, status, id) {
+            const row = document.createElement("div");
+            row.className = "logrow";
+
+            const tagClass = status.includes("ALERT") || status === "DEGRADED" ? "alert" :
+                status === "POWER_CONSERVE" ? "warn" : "";
+
+            row.innerHTML = `
+    <time>${String(id).padStart(2, "0")}</time>
+    <div>
+      <strong>${e[0]} · ${e[1]}</strong>
+      <p>${e[3]}</p>
+      <span class="tag ${tagClass}">${status} · P${e[2]}</span>
+    </div>
+  `;
+
+            $("log").prepend(row);
+            setText("logCount", history.length + " events");
+        }
+
+        function tick() {
+            if (!running || paused) return;
+
+            if (index >= events.length) {
+                finish();
+                return;
+            }
+
+            const e = events[index];
+            const status = getStatus(e);
+
+            updateState(e);
+
+            history.push({
+                timestamp: new Date().toISOString(),
+                event_id: index + 1,
+                sensor: e[0],
+                event_type: e[1],
+                priority: e[2],
+                status: status,
+                details: e[3]
+            });
+
+            addLog(e, status, index + 1);
+
+            index++;
+
+            setText("progressText", index + " / " + events.length);
+            $("progressBar").style.width = (index / events.length * 100) + "%";
+            setText("current", e[1]);
+            setText("queue", Math.max(0, events.length - index) + " / 32");
+            $("queueBar").style.width = ((events.length - index) / 32 * 100) + "%";
+
+            setText("alertTitle", e[1].replaceAll("_", " "));
+            setText("alertText", e[3]);
+            setText("summary", "RUNNING");
+        }
+
+        function start() {
+            if (running && !paused) return;
+
+            if (index >= events.length) reset();
+
+            running = true;
+            paused = false;
+
+            $("scene").classList.add("scanning");
+            $("start").disabled = true;
+            $("pause").disabled = false;
+            setText("runStatus", "RUNNING");
+            setText("summary", "RUNNING");
+
+            tick();
+            timer = setInterval(tick, 1100);
+        }
+
+        function pause() {
+            if (!running || paused) return;
+
+            paused = true;
+            clearInterval(timer);
+            timer = null;
+
+            $("start").disabled = false;
+            $("pause").disabled = true;
+            $("start").textContent = "▶ Resume";
+            setText("runStatus", "PAUSED");
+            setText("summary", "PAUSED");
+            $("scene").classList.remove("scanning");
+        }
+
+        function finish() {
+            clearInterval(timer);
+            timer = null;
+            running = false;
+            paused = false;
+
+            $("start").disabled = false;
+            $("pause").disabled = true;
+            $("start").textContent = "↻ Run again";
+            setText("runStatus", "COMPLETE");
+            setText("summary", "COMPLETE");
+            setText("alertTitle", "Simulation complete");
+            setText("alertText", "All 11 events have been processed.");
+            setText("current", "—");
+            setText("queue", "0 / 32");
+            $("queueBar").style.width = "0%";
+            $("scene").classList.remove("scanning");
+        }
+
+        function reset() {
+            clearInterval(timer);
+            timer = null;
+            index = 0;
+            running = false;
+            paused = false;
+            battery = 85;
+            comms = true;
+            degraded = false;
+            history = [];
+
+            $("log").innerHTML = "<p>Waiting for simulation...</p>";
+            setText("logCount", "0 events");
+            setText("progressText", "0 / 11");
+            setText("current", "—");
+            setText("queue", "0 / 32");
+            setText("battery", "85%");
+            setText("comms", "Available");
+            setText("mode", "NORMAL");
+            setText("camera", "Standby");
+            setText("sonar", "Standby");
+            setText("hydro", "Standby");
+            setText("fault", "Idle");
+            setText("sensorStatus", "READY");
+            setText("runStatus", "STANDBY");
+            setText("summary", "NOT STARTED");
+            setText("alertTitle", "System ready");
+            setText("alertText", "Press Start to begin the sensor event sequence.");
+            setText("sceneEvent", "Awaiting sensor input");
+
+            $("batteryBar").style.width = "85%";
+            $("batteryBar").style.background = "var(--green)";
+            $("progressBar").style.width = "0%";
+            $("queueBar").style.width = "0%";
+            $("commDot").style.background = "var(--green)";
+            $("modeDot").style.background = "var(--green)";
+            $("rover").style.left = "25%";
+            $("damage").classList.remove("show");
+            $("obstacle").style.opacity = ".65";
+            $("scene").classList.remove("scanning");
+
+            $("start").disabled = false;
+            $("pause").disabled = true;
+            $("start").textContent = "▶ Start";
+        }
+
+        function exportCSV() {
+            if (history.length === 0) {
+                alert("Run the simulation first to generate event history.");
+                return;
+            }
+
+            const columns = ["timestamp", "event_id", "sensor", "event_type", "priority", "status", "details"];
+
+            const escapeCSV = value =>
+                '"' + String(value).replaceAll('"', '""') + '"';
+
+            const csv = [
+                columns.join(","),
+                ...history.map(row => columns.map(col => escapeCSV(row[col])).join(","))
+            ].join("\n");
+
+            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+
+            a.href = url;
+            a.download = "underwater_os_log.csv";
+            a.click();
+
+            URL.revokeObjectURL(url);
+        }
+
+        $("start").addEventListener("click", start);
+        $("pause").addEventListener("click", pause);
+        $("reset").addEventListener("click", reset);
+        $("export").addEventListener("click", exportCSV);
+    </script>
+</body>
+
+</html>
